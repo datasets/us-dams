@@ -1,7 +1,7 @@
 {
   "name": "us-dams",
   "title": "US Dams by State, Hazard and Condition",
-  "description": "All 93,000 dams in the US national inventory, with location, height, age, owner type and condition. For about 17,000 of them, a failure would probably cost lives.",
+  "description": "About 17,000 dams in the US would probably cost lives if they failed. Of those with a published condition rating, one in five is poor or unsatisfactory. All 93,000 dams in the national inventory, with location, height, age, owner type and condition.",
   "keywords": [
     "us dams",
     "national inventory of dams",
