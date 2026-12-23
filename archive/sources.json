@@ -1,0 +1,16 @@
+{
+  "retrieved": "2026-12-23",
+  "userAgent": "datahub-commons-refresh/1.0 (+https://github.com/datasets)",
+  "inventoryUpdated": "2026-12-17",
+  "dams": 92675,
+  "namesWithheld": 62868,
+  "note": "dams.csv.gz keeps the columns used, as served and sorted by Federal ID; names of smaller private dams are left out",
+  "files": [
+    {
+      "name": "nation.csv",
+      "url": "https://nid.sec.usace.army.mil/api/nation/csv",
+      "bytes": 69761849,
+      "sha256": "ddb955f80351de7b7bdda6baf311ef206c39b8e8fd7613a743761841a6387378"
+    }
+  ]
+}

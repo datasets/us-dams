@@ -1,0 +1,816 @@
+{
+  "name": "us-dams",
+  "title": "US Dams by State, Hazard and Condition",
+  "description": "All 93,000 dams in the US national inventory, with location, height, age, owner type and condition. For about 17,000 of them, a failure would probably cost lives.",
+  "keywords": [
+    "us dams",
+    "national inventory of dams",
+    "high hazard dams",
+    "dams by state",
+    "dam condition",
+    "dam safety",
+    "dams map",
+    "infrastructure data",
+    "hazard potential"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "US Public Domain",
+      "path": "https://www.usa.gov/government-copyright"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Army Corps of Engineers, National Inventory of Dams",
+      "path": "https://nid.sec.usace.army.mil/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "quarterly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 400,
+    "gate": {
+      "minRows": 51,
+      "key": "state_code",
+      "maxKeyLoss": 1,
+      "resources": {
+        "data/by-decade.csv": {
+          "minRows": 15,
+          "key": "completed"
+        },
+        "data/dams.csv": {
+          "minRows": 88000,
+          "key": "dam_id",
+          "maxKeyLoss": 3000
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/by-state.csv",
+      "name": "by-state",
+      "title": "Dams by hazard potential and condition, one row per state",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "state_code"
+        ],
+        "fields": [
+          {
+            "name": "state",
+            "type": "string",
+            "description": "State or territory."
+          },
+          {
+            "name": "state_code",
+            "type": "string",
+            "description": "Two-letter code."
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "description": "state or territory.",
+            "constraints": {
+              "enum": [
+                "state",
+                "territory"
+              ]
+            }
+          },
+          {
+            "name": "dams",
+            "type": "integer",
+            "description": "Number of dams in the inventory, separate structures such as dikes and saddle dams included.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_hazard",
+            "type": "integer",
+            "description": "Dams with high hazard potential. High hazard potential means someone would probably die if the dam failed. It says nothing about how likely that is.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "significant_hazard",
+            "type": "integer",
+            "description": "Dams with significant hazard potential: failure would probably kill no one but would do economic or environmental damage.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "low_hazard",
+            "type": "integer",
+            "description": "Dams with low hazard potential: losses would be small and mostly the owner's.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "undetermined_hazard",
+            "type": "integer",
+            "description": "Dams whose hazard potential hasn't been worked out.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_satisfactory",
+            "type": "integer",
+            "description": "High hazard potential dams rated satisfactory: no safety deficiencies recognised.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_fair",
+            "type": "integer",
+            "description": "High hazard potential dams rated fair: no deficiencies in normal operation, but a rare flood or earthquake might show one.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_poor",
+            "type": "integer",
+            "description": "High hazard potential dams rated poor: a safety deficiency is recognised and work is needed, or too little is known to rule one out.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_unsatisfactory",
+            "type": "integer",
+            "description": "High hazard potential dams rated unsatisfactory: a deficiency needs immediate or emergency work.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_no_rating",
+            "type": "integer",
+            "description": "High hazard potential dams with no published rating: not rated, not available or blank.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_rated",
+            "type": "integer",
+            "description": "High hazard potential dams with a published rating: satisfactory, fair, poor and unsatisfactory together.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_poor_or_unsatisfactory",
+            "type": "integer",
+            "description": "High hazard potential dams rated poor or unsatisfactory.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_poor_or_unsatisfactory_share",
+            "type": "number",
+            "description": "Poor and unsatisfactory as a share of high_rated, %. Dams with no rating are left out. Blank if none is rated.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "separate_structures",
+            "type": "integer",
+            "description": "How many of the dams are dikes, saddle dams and other parts of a bigger dam's reservoir with a record of their own.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "year_not_known",
+            "type": "integer",
+            "description": "Dams with no year of completion.",
+            "constraints": {
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/by-decade.csv",
+      "name": "by-decade",
+      "title": "Dams by the decade they were completed",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "completed"
+        ],
+        "fields": [
+          {
+            "name": "completed",
+            "type": "string",
+            "description": "Decade the original dam was completed: before 1900, 1900s to 2020s, or not known."
+          },
+          {
+            "name": "first_year",
+            "type": "integer",
+            "description": "First year of the decade. Blank for before 1900 and not known."
+          },
+          {
+            "name": "share_of_dated_dams",
+            "type": "number",
+            "description": "Share of the dams with a known year, %.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "dams",
+            "type": "integer",
+            "description": "Number of dams in the inventory, separate structures such as dikes and saddle dams included.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_hazard",
+            "type": "integer",
+            "description": "Dams with high hazard potential. High hazard potential means someone would probably die if the dam failed. It says nothing about how likely that is.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "significant_hazard",
+            "type": "integer",
+            "description": "Dams with significant hazard potential: failure would probably kill no one but would do economic or environmental damage.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "low_hazard",
+            "type": "integer",
+            "description": "Dams with low hazard potential: losses would be small and mostly the owner's.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "undetermined_hazard",
+            "type": "integer",
+            "description": "Dams whose hazard potential hasn't been worked out.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_satisfactory",
+            "type": "integer",
+            "description": "High hazard potential dams rated satisfactory: no safety deficiencies recognised.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_fair",
+            "type": "integer",
+            "description": "High hazard potential dams rated fair: no deficiencies in normal operation, but a rare flood or earthquake might show one.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_poor",
+            "type": "integer",
+            "description": "High hazard potential dams rated poor: a safety deficiency is recognised and work is needed, or too little is known to rule one out.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_unsatisfactory",
+            "type": "integer",
+            "description": "High hazard potential dams rated unsatisfactory: a deficiency needs immediate or emergency work.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_no_rating",
+            "type": "integer",
+            "description": "High hazard potential dams with no published rating: not rated, not available or blank.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_rated",
+            "type": "integer",
+            "description": "High hazard potential dams with a published rating: satisfactory, fair, poor and unsatisfactory together.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_poor_or_unsatisfactory",
+            "type": "integer",
+            "description": "High hazard potential dams rated poor or unsatisfactory.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "high_poor_or_unsatisfactory_share",
+            "type": "number",
+            "description": "Poor and unsatisfactory as a share of high_rated, %. Dams with no rating are left out. Blank if none is rated.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/dams.csv",
+      "name": "dams",
+      "title": "Every dam in the inventory",
+      "mediatype": "text/csv",
+      "format": "csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "dam_id"
+        ],
+        "fields": [
+          {
+            "name": "dam_id",
+            "type": "string",
+            "description": "The inventory's Federal ID, unique to each record. For a separate structure it is usually the main dam's ID plus S001, S002 and so on.",
+            "constraints": {
+              "required": true,
+              "unique": true
+            }
+          },
+          {
+            "name": "dam_name",
+            "type": "string",
+            "description": "Name of the dam. Blank if the inventory has none, or if we left it out (see name_withheld)."
+          },
+          {
+            "name": "name_withheld",
+            "type": "string",
+            "description": "yes if we left the dam's name out: all but the largest privately owned dams, and others whose name might be a person's.",
+            "constraints": {
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "description": "State or territory.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "county",
+            "type": "string",
+            "description": "County."
+          },
+          {
+            "name": "river",
+            "type": "string",
+            "description": "River or stream, as typed in the inventory. Tr- or TR- means a tributary."
+          },
+          {
+            "name": "latitude",
+            "type": "number",
+            "description": "Latitude, decimal degrees (NAD83).",
+            "constraints": {
+              "minimum": -15,
+              "maximum": 72
+            }
+          },
+          {
+            "name": "longitude",
+            "type": "number",
+            "description": "Longitude, decimal degrees (NAD83).",
+            "constraints": {
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          {
+            "name": "owner_type",
+            "type": "string",
+            "description": "Main type of owner: Private, Local Government, State, Federal, Public Utility, Tribal Government or Not Listed."
+          },
+          {
+            "name": "purpose",
+            "type": "string",
+            "description": "Main purpose, such as Recreation, Flood Risk Reduction or Water Supply."
+          },
+          {
+            "name": "dam_type",
+            "type": "string",
+            "description": "Main type of dam, such as Earth, Concrete or Rockfill."
+          },
+          {
+            "name": "year_completed",
+            "type": "integer",
+            "description": "Year the original main dam was completed. Some are estimates. Blank if not known.",
+            "constraints": {
+              "minimum": 1600
+            }
+          },
+          {
+            "name": "height_ft",
+            "type": "number",
+            "description": "Height in feet (1 foot is 0.3048 metres): the largest of the dam, structural and hydraulic heights. Blank where the inventory has 0.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "length_ft",
+            "type": "number",
+            "description": "Length along the top of the dam, in feet. Blank where the inventory has 0.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "storage_acre_ft",
+            "type": "number",
+            "description": "Storage in acre-feet (1 acre-foot is about 1,233 cubic metres): the larger of maximum and normal storage. Blank where the inventory has 0. Dams on one reservoir each carry its full storage, so don't add them up.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "hazard_potential",
+            "type": "string",
+            "description": "What failure would do downstream: High (someone would probably die), Significant, Low or Undetermined. Not how likely failure is.",
+            "constraints": {
+              "enum": [
+                "High",
+                "Significant",
+                "Low",
+                "Undetermined"
+              ]
+            }
+          },
+          {
+            "name": "condition",
+            "type": "string",
+            "description": "Condition as reported: Satisfactory, Fair, Poor, Unsatisfactory, Not Rated or Not Available. Blank if the inventory has nothing.",
+            "constraints": {
+              "enum": [
+                "Satisfactory",
+                "Fair",
+                "Poor",
+                "Unsatisfactory",
+                "Not Rated",
+                "Not Available"
+              ]
+            }
+          },
+          {
+            "name": "condition_date",
+            "type": "date",
+            "description": "Date of the condition assessment. Some dams have a date but no rating."
+          },
+          {
+            "name": "last_inspection_date",
+            "type": "date",
+            "description": "Date of the last inspection reported."
+          },
+          {
+            "name": "separate_structure",
+            "type": "string",
+            "description": "yes for a dike, saddle dam or other part of a bigger dam's reservoir that has its own record.",
+            "constraints": {
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
+          },
+          {
+            "name": "source_agency",
+            "type": "string",
+            "description": "State or federal agency that supplies the record."
+          },
+          {
+            "name": "record_updated",
+            "type": "date",
+            "description": "Date the record was last changed in the inventory."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "condition-by-state",
+      "title": "One in five rated US dams with high hazard potential is in poor or unsatisfactory condition",
+      "description": "The 15 states with the highest shares, among those with at least 50 rated dams. High hazard potential means someone would probably die if the dam failed, not that it is likely to. Dams with no published rating, more than one in five, are left out. States judge condition differently, so compare them with care.",
+      "resources": [
+        "by-state"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 460,
+        "transform": [
+          {
+            "calculate": "toNumber(datum.high_rated)",
+            "as": "n"
+          },
+          {
+            "calculate": "toNumber(datum.high_poor_or_unsatisfactory)",
+            "as": "p"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "sum",
+                "field": "n",
+                "as": "N"
+              },
+              {
+                "op": "sum",
+                "field": "p",
+                "as": "P"
+              }
+            ]
+          },
+          {
+            "filter": "datum.type === 'state' && datum.n >= 50"
+          },
+          {
+            "calculate": "100 * datum.p / datum.n",
+            "as": "share"
+          },
+          {
+            "window": [
+              {
+                "op": "row_number",
+                "as": "r"
+              }
+            ],
+            "sort": [
+              {
+                "field": "share",
+                "order": "descending"
+              }
+            ]
+          },
+          {
+            "filter": "datum.r <= 15"
+          },
+          {
+            "calculate": "datum.r === 1 ? ['state', 'us'] : ['state']",
+            "as": "k"
+          },
+          {
+            "flatten": [
+              "k"
+            ]
+          },
+          {
+            "calculate": "datum.k === 'us' ? 'United States' : datum.state",
+            "as": "place"
+          },
+          {
+            "calculate": "datum.k === 'us' ? datum.N : datum.n",
+            "as": "rated"
+          },
+          {
+            "calculate": "datum.k === 'us' ? datum.P : datum.p",
+            "as": "worst"
+          },
+          {
+            "calculate": "100 * datum.worst / datum.rated",
+            "as": "s"
+          },
+          {
+            "calculate": "format(datum.s, '.0f') + '% (' + format(datum.worst, ',') + ' of ' + format(datum.rated, ',') + ')'",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "place",
+            "type": "nominal",
+            "title": null,
+            "sort": {
+              "field": "s",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "labelFontSize": 12,
+              "labelLimit": 160,
+              "ticks": false,
+              "domain": false
+            }
+          },
+          "x": {
+            "field": "s",
+            "type": "quantitative",
+            "title": "Rated poor or unsatisfactory (% of high hazard potential dams with a rating)",
+            "scale": {
+              "domain": [
+                0,
+                100
+              ]
+            },
+            "axis": {
+              "tickCount": 5,
+              "grid": false
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.place === 'United States'",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "place",
+                  "title": "Place"
+                },
+                {
+                  "field": "rated",
+                  "title": "Rated dams, high hazard potential",
+                  "format": ",d"
+                },
+                {
+                  "field": "worst",
+                  "title": "Poor or unsatisfactory",
+                  "format": ",d"
+                },
+                {
+                  "field": "s",
+                  "title": "Share (%)",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 6,
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "dams-by-decade",
+      "title": "One in four US dams with a known date was finished in the 1960s",
+      "description": "Dams in the national inventory in December 2026, by the decade they were completed. Nearly six in ten date from 1950 to 1979. About 74,000 dams have a known year; the rest, one in five, are left out. Dams since removed aren't counted, so this isn't a full record of dam building.",
+      "resources": [
+        "by-decade"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 380,
+        "transform": [
+          {
+            "filter": "datum.completed !== 'not known'"
+          },
+          {
+            "calculate": "toNumber(datum.dams)",
+            "as": "n"
+          },
+          {
+            "calculate": "toNumber(datum.share_of_dated_dams)",
+            "as": "share"
+          },
+          {
+            "calculate": "datum.completed === 'before 1900' ? 1890 : toNumber(datum.first_year)",
+            "as": "d"
+          },
+          {
+            "calculate": "format(datum.n, ',')",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "completed",
+            "type": "ordinal",
+            "title": "Completed",
+            "sort": {
+              "field": "d",
+              "op": "min",
+              "order": "ascending"
+            },
+            "axis": {
+              "labelAngle": 0,
+              "ticks": false,
+              "labelFontSize": 11,
+              "labelExpr": "split(replace(datum.label, 'before ', 'before\\n'), '\\n')"
+            }
+          },
+          "y": {
+            "field": "n",
+            "type": "quantitative",
+            "title": "Dams",
+            "axis": {
+              "tickCount": 5,
+              "format": ",d"
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.d === 1960",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "completed",
+                  "title": "Completed"
+                },
+                {
+                  "field": "n",
+                  "title": "Dams",
+                  "format": ",d"
+                },
+                {
+                  "field": "share",
+                  "title": "Share of dated dams (%)",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "dy": -8,
+              "fontSize": 11
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
