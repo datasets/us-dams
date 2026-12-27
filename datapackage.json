@@ -34,7 +34,7 @@
     "gate": {
       "minRows": 51,
       "key": "state_code",
-      "maxKeyLoss": 1,
+      "maxKeyLoss": 0.0193,
       "resources": {
         "data/by-decade.csv": {
           "minRows": 15,
@@ -43,7 +43,7 @@
         "data/dams.csv": {
           "minRows": 88000,
           "key": "dam_id",
-          "maxKeyLoss": 3000
+          "maxKeyLoss": 0.0324
         }
       }
     }
